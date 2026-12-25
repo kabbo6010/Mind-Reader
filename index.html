@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mind reader</title>
+<meta property="og:title" content="Muma, can I read your mind?">
+<meta property="og:description" content="Think of a number from 1 to 100.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&family=Baloo+Da+2:wght@700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#06281f;--deep:#031710;--ink:#f6fbf8;--soft:#b9d3c8;--glow:#c9a6ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(circle at 50% 32%,#0f5a44,var(--bg) 52%,var(--deep));background-attachment:fixed;color:var(--ink);font:17px/1.6 "Hind Siliguri",system-ui,sans-serif;overflow-x:clip}
+h1{font:700 clamp(32px,8vw,46px)/1.2 "Baloo Da 2","Hind Siliguri",sans-serif;margin:0 0 8px;text-wrap:balance}
+p{margin:0;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{min-height:100%;max-width:520px;margin:auto;padding:24px 20px 32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
+#ball{width:min(66vw,290px,40vh);height:auto;overflow:visible}
+#num{font:700 82px "Baloo Da 2","Hind Siliguri",sans-serif;fill:#fff}
+#mist{transform-origin:150px 140px;animation:turn 16s linear infinite}
+.think #mist{animation-duration:1.5s}
+@keyframes turn{to{transform:rotate(360deg)}}
+#say{min-height:128px;width:100%}
+#dots{display:flex;gap:8px;height:10px}
+#dots i{width:10px;height:10px;border-radius:50%;background:#ffffff30}
+#dots i.on{background:var(--glow)}
+#btns{display:flex;gap:12px;width:100%;min-height:56px}
+button{flex:1;min-height:56px;border:0;border-radius:16px;font:600 18px "Hind Siliguri",sans-serif;cursor:pointer;background:var(--ink);color:#06281f}
+button.alt{background:#4b2a7b;color:#fff}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
+</style>
+<main>
+<svg id="ball" viewBox="0 0 300 320" role="img" aria-label="Crystal ball">
+<defs>
+<radialGradient id="g" cx="36%" cy="28%"><stop offset="0" stop-color="#b48cf0"/><stop offset=".5" stop-color="#5a3192"/><stop offset="1" stop-color="#21103f"/></radialGradient>
+<clipPath id="c"><circle cx="150" cy="140" r="122"/></clipPath>
+</defs>
+<ellipse cx="150" cy="306" rx="120" ry="10" fill="#02100b"/>
+<circle cx="150" cy="140" r="138" fill="#c9a6ff" opacity=".12"/>
+<circle cx="150" cy="140" r="122" fill="url(#g)"/>
+<g clip-path="url(#c)"><g id="mist" fill="none" stroke="#e3d0ff" stroke-linecap="round" opacity=".3"><path d="M60 150q45-70 100-30t90-20" stroke-width="16"/><path d="M80 210q50-40 90-10t70-30" stroke-width="10"/><path d="M95 75q40-30 80-5" stroke-width="8"/></g></g>
+<path d="M70 95q18-42 58-54" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"/>
+<path d="M82 244q68 40 136 0l24 52q-92 22-184 0z" fill="#0b0f0d"/>
+<path d="M82 244q68 40 136 0l5 11q-73 40-146 0z" fill="#2c7a60"/>
+<text id="num" x="150" y="168" text-anchor="middle"></text>
+</svg>
+<div id="dots" aria-hidden="true"></div>
+<div id="say" aria-live="polite"><h1>Muma, can I read your mind?</h1><p>Think of a number from 1 to 100. Don’t tell anyone, not even me.</p></div>
+<div id="btns"></div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),bn=n=>String(n);
+const hints=['The ball is waking up.','Hmm, I see something faint.','Don’t look away.','It’s getting clearer.','I think you just smiled.','Almost got it.','Last question.'];
+let lo,hi,n,timer;
+const say=(h,p)=>{$('say').innerHTML=`<h1>${h}</h1><p>${p}</p>`};
+const btns=a=>{$('btns').replaceChildren(...a.map(([t,f,c])=>{const b=document.createElement('button');b.textContent=t;b.className=c||'';b.onclick=f;return b}))};
+const dots=()=>{$('dots').innerHTML=hints.map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')};
+function start(){clearTimeout(timer);lo=1;hi=100;n=0;$('num').textContent='';ask()}
+function ask(){
+  dots();
+  if(lo===hi)return think();
+  const m=(lo+hi)>>1;
+  say(`Is it bigger than ${bn(m)}?`,hints[n]);
+  btns([['Yes, bigger',()=>{lo=m+1;n++;ask()}],['No',()=>{hi=m;n++;ask()},'alt']]);
+}
+function think(){
+  n=hints.length;dots();btns([]);
+  $('ball').classList.add('think');
+  say('Hold on, reading','Picture your number one more time.');
+  timer=setTimeout(()=>{
+    $('ball').classList.remove('think');$('num').textContent=bn(lo);
+    say(`You were thinking of ${bn(lo)}`,'Am I right?');
+    btns([['You got it',win],['Nope',miss,'alt']]);
+  },2400);
+}
+function win(){
+  say('Caught you, Muma','Reading numbers is easy. Reading you, I’m still learning. This game was made just for you.');
+  btns([['Play again',start]]);
+}
+function miss(){
+  say('The ball is never wrong, Muma','One of your answers was flipped. Try again, and tell the truth this time.');
+  btns([['Try again',start]]);
+}
+btns([['Got one, start',start]]);
+}
+</script>
+</body>
+</html>
